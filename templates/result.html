@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ResumeMatch — Results</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --border: #1e1e2e;
+    --accent: #7c6af7;
+    --accent2: #e85d75;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --strong: #3ecf8e;
+    --moderate: #f0a500;
+    --weak: #e85d75;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% -10%, rgba(124,106,247,0.1) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 110%, rgba(232,93,117,0.07) 0%, transparent 60%);
+    pointer-events: none; z-index: 0;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 50px 24px 80px;
+    position: relative; z-index: 1;
+  }
+
+  .back-link {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: var(--muted); font-size: 13px; text-decoration: none;
+    margin-bottom: 36px;
+    transition: color 0.2s;
+  }
+  .back-link:hover { color: var(--text); }
+
+  /* Score hero */
+  .score-hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 44px;
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .score-ring {
+    flex-shrink: 0;
+    width: 140px; height: 140px;
+    position: relative;
+  }
+
+  .score-ring svg { transform: rotate(-90deg); }
+
+  .score-ring .track { fill: none; stroke: var(--border); stroke-width: 10; }
+  .score-ring .fill  { fill: none; stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 1.2s ease; }
+
+  .score-ring.strong .fill { stroke: var(--strong); }
+  .score-ring.moderate .fill { stroke: var(--moderate); }
+  .score-ring.weak .fill { stroke: var(--weak); }
+
+  .score-center {
+    position: absolute;
+    inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+
+  .score-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem; font-weight: 800;
+    line-height: 1;
+  }
+
+  .score-pct { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .score-info h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.7rem; font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .score-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 14px; border-radius: 20px;
+    font-size: 12px; font-weight: 600;
+    margin-bottom: 14px;
+  }
+  .score-badge.strong  { background: rgba(62,207,142,0.12); color: var(--strong); border: 1px solid rgba(62,207,142,0.25); }
+  .score-badge.moderate{ background: rgba(240,165,0,0.12);  color: var(--moderate); border: 1px solid rgba(240,165,0,0.25); }
+  .score-badge.weak    { background: rgba(232,93,117,0.12); color: var(--weak); border: 1px solid rgba(232,93,117,0.25); }
+
+  .meta { color: var(--muted); font-size: 13px; }
+  .meta span { color: var(--text); font-weight: 500; }
+
+  /* Grid cards */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .card:nth-child(1) { animation-delay: 0.1s; }
+  .card:nth-child(2) { animation-delay: 0.15s; }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 18px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  /* Section rows */
+  .section-row {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-row:last-child { border-bottom: none; }
+
+  .section-name { font-size: 14px; }
+
+  .pill {
+    font-size: 11px; font-weight: 600;
+    padding: 3px 10px; border-radius: 12px;
+  }
+  .pill.found    { background: rgba(62,207,142,0.12); color: var(--strong); }
+  .pill.missing  { background: rgba(232,93,117,0.12); color: var(--weak); }
+
+  /* Strength meter */
+  .strength-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem; font-weight: 800;
+    margin: 8px 0;
+  }
+  .strength-label.strong  { color: var(--strong); }
+  .strength-label.moderate{ color: var(--moderate); }
+  .strength-label.weak    { color: var(--weak); }
+
+  .strength-bar-track {
+    height: 6px; background: var(--border);
+    border-radius: 3px; margin: 14px 0 10px;
+    overflow: hidden;
+  }
+  .strength-bar-fill {
+    height: 100%; border-radius: 3px;
+    transition: width 1s ease;
+  }
+  .strength-bar-fill.strong  { background: var(--strong); }
+  .strength-bar-fill.moderate{ background: var(--moderate); }
+  .strength-bar-fill.weak    { background: var(--weak); }
+
+  .strength-sub { font-size: 12px; color: var(--muted); }
+
+  /* Keywords */
+  .keywords-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px;
+    margin-bottom: 20px;
+    animation: fadeUp 0.5s ease both;
+    animation-delay: 0.2s;
+  }
+
+  .keyword-tags {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-top: 4px;
+  }
+
+  .keyword-tag {
+    background: rgba(232,93,117,0.08);
+    border: 1px solid rgba(232,93,117,0.2);
+    color: var(--accent2);
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-size: 13px; font-weight: 500;
+  }
+
+  .no-keywords {
+    color: var(--strong);
+    font-size: 14px;
+  }
+
+  /* Tips */
+  .tips-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px;
+    animation: fadeUp 0.5s ease both;
+    animation-delay: 0.25s;
+  }
+
+  .tip { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .tip:last-child { border-bottom: none; }
+  .tip-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+  .tip-text { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .tip-text strong { color: var(--text); }
+
+  .btn {
+    display: inline-block;
+    margin-top: 28px;
+    padding: 14px 32px;
+    background: var(--accent);
+    color: #fff;
+    text-decoration: none;
+    border-radius: 12px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 14px;
+    transition: all 0.2s;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(124,106,247,0.35); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <a href="/" class="back-link">← Analyze another resume</a>
+
+  <!-- Score Hero -->
+  <div class="score-hero" style="animation-delay:0s">
+    <div class="score-ring {{ cls }}" id="ring">
+      <svg width="140" height="140" viewBox="0 0 140 140">
+        <circle class="track" cx="70" cy="70" r="56"/>
+        <circle class="fill" id="arc" cx="70" cy="70" r="56"
+          stroke-dasharray="351.86"
+          stroke-dashoffset="351.86"/>
+      </svg>
+      <div class="score-center">
+        <div class="score-number" id="score-num">0</div>
+        <div class="score-pct">% match</div>
+      </div>
+    </div>
+    <div class="score-info">
+      <div class="score-badge {{ cls }}">{{ emoji }} {{ label }}</div>
+      <h2>{{ score }}% ATS Match Score</h2>
+      <p class="meta">Resume: <span>{{ resume_len }} words</span> &nbsp;·&nbsp; Job Description: <span>{{ jd_len }} words</span></p>
+    </div>
+  </div>
+
+  <!-- Section + Strength -->
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">📋 Section Detection</div>
+      {% for section, found in sections.items() %}
+      <div class="section-row">
+        <span class="section-name">{{ section }}</span>
+        <span class="pill {{ 'found' if found else 'missing' }}">
+          {{ '✓ Found' if found else '✗ Missing' }}
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="card">
+      <div class="card-title">💪 Resume Strength</div>
+      <div class="strength-label {{ scls }}">{{ strength }}</div>
+      <div class="strength-bar-track">
+        <div class="strength-bar-fill {{ scls }}" id="s-bar" style="width:0%"></div>
+      </div>
+      <div class="strength-sub">
+        {{ sections.values()|list|select|list|length }} of {{ sections|length }} key sections detected
+      </div>
+      <br>
+      <div style="font-size:13px;color:var(--muted);line-height:1.7">
+        {% if scls == 'strong' %}
+          ✅ Your resume has a solid structure. Make sure each section has enough detail.
+        {% elif scls == 'moderate' %}
+          🟡 Some key sections are missing. Adding them can significantly improve ATS pass rate.
+        {% else %}
+          🔴 Your resume is missing most standard sections. This will likely be filtered by ATS systems.
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Missing Keywords -->
+  <div class="keywords-card">
+    <div class="card-title">🔑 Missing Keywords from Job Description</div>
+    {% if missing %}
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px">
+        These words appear in the job description but not in your resume. Adding relevant ones can improve your match score.
+      </p>
+      <div class="keyword-tags">
+        {% for word in missing %}
+          <span class="keyword-tag">{{ word }}</span>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="no-keywords">✅ Great! No significant missing keywords detected.</p>
+    {% endif %}
+  </div>
+
+  <!-- Tips -->
+  <div class="tips-card">
+    <div class="card-title">💡 How to Improve</div>
+    <div class="tip">
+      <div class="tip-icon">🔑</div>
+      <div class="tip-text"><strong>Add missing keywords naturally.</strong> Incorporate the flagged keywords into your Skills or Experience sections where genuinely applicable.</div>
+    </div>
+    <div class="tip">
+      <div class="tip-icon">📝</div>
+      <div class="tip-text"><strong>Mirror the job description language.</strong> ATS systems match exact and near-exact phrases — use the same terminology as the JD.</div>
+    </div>
+    <div class="tip">
+      <div class="tip-icon">📂</div>
+      <div class="tip-text"><strong>Fill missing sections.</strong> Sections like Certifications and Projects help ATS parsers understand your profile better.</div>
+    </div>
+    <div class="tip">
+      <div class="tip-icon">📄</div>
+      <div class="tip-text"><strong>Keep formatting clean.</strong> Avoid tables, columns, or graphics — ATS parsers often skip text inside them.</div>
+    </div>
+  </div>
+
+  <a href="/" class="btn">← Analyze Another Resume</a>
+</div>
+
+<script>
+// Animate score ring
+const score = {{ score }};
+const circumference = 351.86;
+const arc = document.getElementById('arc');
+const numEl = document.getElementById('score-num');
+const sBar = document.getElementById('s-bar');
+
+// Sections filled count
+const filled = {{ sections.values()|list|select|list|length }};
+const total  = {{ sections|length }};
+const pct    = Math.round((filled / total) * 100);
+
+setTimeout(() => {
+  const offset = circumference - (score / 100) * circumference;
+  arc.style.strokeDashoffset = offset;
+  sBar.style.width = pct + '%';
+
+  // Count-up animation
+  let current = 0;
+  const step = score / 60;
+  const timer = setInterval(() => {
+    current = Math.min(current + step, score);
+    numEl.textContent = Math.round(current);
+    if (current >= score) clearInterval(timer);
+  }, 16);
+}, 200);
+</script>
+</body>
+</html>
