@@ -70,15 +70,7 @@ resume-analyzer/
 
 Most ATS (Applicant Tracking Systems) rank resumes by keyword and phrase relevance against a job description. TF-IDF captures exactly this — it weights words that are distinctive and important rather than common filler words. Cosine similarity then gives a single normalized score regardless of document length, making it a fair comparison metric. This is the same fundamental approach used in real document retrieval and search systems.
 
----
 
-## Screenshots
-
-> Add screenshots of the home page and result page here after running locally.
-
----
-
-## Future Improvements
 
 - Named Entity Recognition (NER) for smarter skill extraction
 - Support for DOCX resume uploads
